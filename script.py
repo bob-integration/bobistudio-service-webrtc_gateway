@@ -35,14 +35,24 @@ UDP_PORT    = int(CONFIG.get("udp_port") or 8189)
 # de joindre une adresse qui n'existe pas pour lui. L'orchestrateur injecte ici l'adresse de
 # l'hôte vue du site (cf. `app/addressing.resolution_adresse_navigateur`).
 ADDITIONAL_HOSTS = [str(h).strip() for h in (CONFIG.get("additional_hosts") or []) if str(h).strip()]
-# Version FIXÉE par le service (`services/webrtc_gateway.MEDIAMTX_VERSION`) et vérifiée par empreinte :
-# une version absente de MTX_SHA256 est REFUSÉE (erreur sur :8080) plutôt que téléchargée à l'aveugle.
-MTX_VERSION = str(CONFIG.get("mediamtx_version") or "1.21.1")
 # Empreintes SHA-256 des archives linux_amd64 officielles (fichier checksums.sha256 de la release,
 # recoupé par sha256sum de l'archive téléchargée le 2026-10-12).
 MTX_SHA256 = {{
     "1.21.1": "653abc672a3e693f8d3b2717752492fdcfb8072291ec108d03d3dd857411b0ee",
 }}
+# Version FIXÉE par le service (`services/webrtc_gateway.MEDIAMTX_VERSION`) et vérifiée par empreinte.
+MTX_PINNED = "1.21.1"
+# ★ A requested version this script cannot verify falls back to its OWN pinned one (2026-12-07).
+#   An orchestrator still running a pre-0.3.0 module after the service was updated on disk (the
+#   module stays loaded until a restart) passed the old `webrtc_mediamtx_version` setting, 1.9.3:
+#   refusing it left the gateway dead although this script knows a verified version. Nothing
+#   unverified is ever installed either way; the substitution is published on :8080.
+MTX_REQUESTED = str(CONFIG.get("mediamtx_version") or MTX_PINNED)
+MTX_VERSION = MTX_REQUESTED if MTX_REQUESTED in MTX_SHA256 else MTX_PINNED
+VERSION_NOTE = (None if MTX_REQUESTED == MTX_VERSION else
+                f"MediaMTX v{{MTX_REQUESTED}} demandée, sans empreinte connue : v{{MTX_VERSION}} "
+                f"installée à la place (empreinte vérifiée). Redémarrez l'orchestrateur s'il "
+                f"n'a pas été redémarré depuis la mise à jour du service.")
 # Horodatage absolu (`useAbsoluteTimestamp`, MediaMTX ≥ 1.12.0) : la passerelle garde la date NTP que
 # l'encodeur met dans ses SR RTCP au lieu de dater chaque paquet à son ARRIVÉE — c'est elle qui part
 # dans les SR vers le navigateur, qui cale son et image dessus. ⚠ Sans SR de l'éditeur, MediaMTX
@@ -79,6 +89,7 @@ CFG_PATH = "/opt/mediamtx.yml"
 DL_URL = f"https://github.com/bluenviron/mediamtx/releases/download/v{{MTX_VERSION}}/mediamtx_v{{MTX_VERSION}}_linux_amd64.tar.gz"
 
 state = {{"running": False, "paths": [], "error": None, "version": MTX_VERSION,
+         "requested_version": MTX_REQUESTED, "version_note": VERSION_NOTE,
          "absolute_timestamp": False, "listen_relay": False, "listen_relay_bitrate": None}}
 
 # ─── Métriques :8080 (contrat agent) ─────────────────────────────────
@@ -281,6 +292,8 @@ def poll_paths(proc):
 
 
 def main():
+    if VERSION_NOTE:
+        print(VERSION_NOTE)
     if not ensure_binary():
         # Garde le process vivant pour que :8080 expose l'erreur (agent voit "running")
         while True:

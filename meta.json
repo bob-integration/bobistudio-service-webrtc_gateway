@@ -1,7 +1,11 @@
 {
-  "version": "0.3.6",
-  "published_at": "2026-11-18",
+  "version": "0.3.7",
+  "published_at": "2026-12-07",
   "changes": {
+    "Une version demandée sans empreinte ne bloque plus la passerelle (0.3.7)": [
+      "Un orchestrateur pas redémarré depuis la mise à jour du service garde l'ancien module en mémoire. Celui-ci passait le réglage `webrtc_mediamtx_version` (1.9.3) au script récent, qui refusait cette version faute d'empreinte : la passerelle ne démarrait pas.",
+      "Le script installe maintenant sa propre version fixée (1.21.1), toujours vérifiée par SHA-256, et le dit dans son journal et sur :8080 (`requested_version`, `version_note`). Rien de non vérifié n'est installé. Garde : `tests/verif_webrtc_gateway_config.py`."
+    ],
     "Déployée toute seule sur une installation à un seul nœud (0.3.6)": [
       "Sur un tout-en-un, la passerelle n'a qu'un endroit possible, et il fallait pourtant ouvrir Réglages → WebRTC, choisir ce nœud dans une liste d'une ligne et cliquer. D'ici là, le panneau de monitoring restait noir sur toutes les pages.",
       "Elle se déploie maintenant d'elle-même quand le service est allumé, qu'aucune passerelle n'existe, que le cluster n'a qu'un nœud et que l'image bobi-webrtc est sur ce nœud. Trois déclencheurs : l'allumage du service, la fin de construction de l'image, le démarrage de l'orchestrateur.",
