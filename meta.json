@@ -1,7 +1,11 @@
 {
-  "version": "0.3.7",
-  "published_at": "2026-12-07",
+  "version": "0.3.8",
+  "published_at": "2026-12-28",
   "changes": {
+    "MediaMTX 1.22.1 (0.3.8)": [
+      "MediaMTX passe de 1.21.1 à 1.22.1, dernière stable publiée depuis plus de deux semaines (1.23.0 trop récente ; 1.22.0 plante quand un paquet audio WebRTC arrive perdu ou désordonné, corrigé en 1.22.1). Côté WebRTC : moins de mise en tampon de l'audio entrant, pair fermé sur erreur d'écriture, extensions RTP retirées des paquets sortants.",
+      "Aucune clé de notre configuration n'a changé : elle se charge sans erreur ni avertissement en 1.22.1. L'empreinte de 1.21.1 reste connue, pour un orchestrateur pas encore mis à jour. Image `bobi-webrtc:0.6.2` ; avec une image plus ancienne, le script télécharge 1.22.1 au démarrage, empreinte vérifiée."
+    ],
     "Une version demandée sans empreinte ne bloque plus la passerelle (0.3.7)": [
       "Un orchestrateur pas redémarré depuis la mise à jour du service garde l'ancien module en mémoire. Celui-ci passait le réglage `webrtc_mediamtx_version` (1.9.3) au script récent, qui refusait cette version faute d'empreinte : la passerelle ne démarrait pas.",
       "Le script installe maintenant sa propre version fixée (1.21.1), toujours vérifiée par SHA-256, et le dit dans son journal et sur :8080 (`requested_version`, `version_note`). Rien de non vérifié n'est installé. Garde : `tests/verif_webrtc_gateway_config.py`."

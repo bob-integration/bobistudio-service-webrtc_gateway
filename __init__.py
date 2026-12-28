@@ -23,12 +23,13 @@ from app.deploy import deployer_script
 _SCRIPT_PATH = os.path.join(os.path.dirname(__file__), "script.py")
 _TYPE        = "webrtc_gateway"
 
-# Version de MediaMTX FIXÉE ici (dernière stable publiée depuis au moins deux semaines au 2026-10-12 ;
-# la 1.21.2 du 2026-10-08 était trop fraîche). Le script refuse toute version dont il ne connaît pas
+# Version de MediaMTX FIXÉE ici : dernière stable publiée depuis au moins deux semaines (1.21.1 le
+# 2026-10-12 ; 1.22.1 le 2026-12-28 — 1.23.0 du 2026-12-21 trop fraîche, et 1.22.0 plante sur un
+# paquet audio WebRTC perdu ou désordonné, corrigé en 1.22.1). Le script refuse toute version dont il ne connaît pas
 # l'empreinte SHA-256 (script.py:MTX_SHA256) : changer de version = mettre à jour les DEUX.
 # Le réglage `webrtc_mediamtx_version` n'est plus qu'un affichage : une version différente est
 # refusée par /api/webrtc/apply au lieu d'être déployée sans vérification.
-MEDIAMTX_VERSION = "1.21.1"
+MEDIAMTX_VERSION = "1.22.1"
 
 
 def _render_script(params, hostname):

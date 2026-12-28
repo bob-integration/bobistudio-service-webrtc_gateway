@@ -36,12 +36,14 @@ UDP_PORT    = int(CONFIG.get("udp_port") or 8189)
 # l'hôte vue du site (cf. `app/addressing.resolution_adresse_navigateur`).
 ADDITIONAL_HOSTS = [str(h).strip() for h in (CONFIG.get("additional_hosts") or []) if str(h).strip()]
 # Empreintes SHA-256 des archives linux_amd64 officielles (fichier checksums.sha256 de la release,
-# recoupé par sha256sum de l'archive téléchargée le 2026-10-12).
+# recoupé par sha256sum de l'archive téléchargée : 1.21.1 le 2026-10-12, 1.22.1 le 2026-12-28).
+# 1.21.1 reste vérifiable : un orchestrateur pas encore à jour la demande encore.
 MTX_SHA256 = {{
     "1.21.1": "653abc672a3e693f8d3b2717752492fdcfb8072291ec108d03d3dd857411b0ee",
+    "1.22.1": "654fefeaefacec7af6b439ab918cddef24189111a50a6df23ee29aa0c0c31d13",
 }}
 # Version FIXÉE par le service (`services/webrtc_gateway.MEDIAMTX_VERSION`) et vérifiée par empreinte.
-MTX_PINNED = "1.21.1"
+MTX_PINNED = "1.22.1"
 # ★ A requested version this script cannot verify falls back to its OWN pinned one (2026-12-07).
 #   An orchestrator still running a pre-0.3.0 module after the service was updated on disk (the
 #   module stays loaded until a restart) passed the old `webrtc_mediamtx_version` setting, 1.9.3:
@@ -208,7 +210,8 @@ def ffmpeg_available():
 def render_config(version, absolute_timestamp, listen_relay_bitrate=None,
                   udp_port=None, additional_hosts=()):
     """Configuration MediaMTX (YAML). Pure → testable hors ligne (tests/verif_webrtc_gateway_config.py).
-    Clés vérifiées contre le mediamtx.yml de référence de la v1.21.1 : aucune n'a changé de nom
+    Configuration chargée sans erreur ni avertissement par la v1.22.1 (2026-12-28). Clés vérifiées
+    contre le mediamtx.yml de référence de la v1.21.1 : aucune n'a changé de nom
     depuis 1.9.3 (les renommages — *AllowOrigin → *AllowOrigins, protocols → rtspTransports,
     serverCert → rtspServerCert — portent sur des clés que nous ne posons pas).
     `listen_relay_bitrate` : None → no listen relay path ; else the on-demand Opus relay path is
